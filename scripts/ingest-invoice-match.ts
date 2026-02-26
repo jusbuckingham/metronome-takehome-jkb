@@ -8,7 +8,7 @@ type UsageEvent = {
   properties: Record<string, unknown>;
 };
 
-const BASE_URL = process.env.METRONOME_BASE_URL || "https://api.metronome.com"\;
+const BASE_URL = process.env.METRONOME_BASE_URL || "https://api.metronome.com";
 const TOKEN = process.env.METRONOME_BEARER_TOKEN;
 const CUSTOMER_ID = process.env.METRONOME_CUSTOMER_ID || "raindrop-cust-001";
 
@@ -35,13 +35,13 @@ function makeEvent(cloud: "aws" | "gcp", computeHours: number, ts: Date): UsageE
 }
 
 async function ingest(events: UsageEvent[]) {
-  const res = await fetch(\`\${BASE_URL}/v1/usage/ingest\`, {
+  const res = await fetch(`${BASE_URL}/v1/ingest`, {
     method: "POST",
     headers: {
-      Authorization: \`Bearer \${TOKEN}\`,
+      Authorization: `Bearer ${TOKEN}`,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ usage: events })
+    body: JSON.stringify(events)
   });
 
   if (!res.ok) {

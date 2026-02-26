@@ -8,7 +8,7 @@ type UsageEvent = {
   properties: Record<string, unknown>;
 };
 
-const BASE_URL = process.env.METRONOME_BASE_URL || "https://api.metronome.com"\;
+const BASE_URL = process.env.METRONOME_BASE_URL || "https://api.metronome.com";
 const TOKEN = process.env.METRONOME_BEARER_TOKEN;
 
 if (!TOKEN) throw new Error("Missing METRONOME_BEARER_TOKEN");
@@ -24,10 +24,10 @@ function rand<T>(arr: T[]): T {
 }
 
 async function ingest(events: UsageEvent[]) {
-  const res = await fetch(\`\${BASE_URL}/v1/usage/ingest\`, {
+  const res = await fetch(`${BASE_URL}/v1/usage/ingest`, {
     method: "POST",
     headers: {
-      Authorization: \`Bearer \${TOKEN}\`,
+      Authorization: `Bearer ${TOKEN}`,
       "Content-Type": "application/json"
     },
     body: JSON.stringify({ usage: events })
