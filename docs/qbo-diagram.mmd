@@ -1,0 +1,4 @@
+flowchart LR
+  A[Metronome] -->|invoice.finalized webhook| B[Integration Service]
+  B -->|Transform| C[QBO API]
+  B --> D[(Integration DB)]
