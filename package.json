@@ -1,10 +1,16 @@
 {
   "name": "metronome-takehome-jkb",
   "private": true,
+  "engines": {
+    "node": ">=18"
+  },
   "type": "module",
   "scripts": {
     "ingest:match": "tsx scripts/ingest-invoice-match.ts",
-    "ingest:random": "tsx scripts/ingest-random.ts"
+    "ingest:match:dry": "tsx scripts/ingest-invoice-match.ts --dry-run",
+    "ingest:random": "tsx scripts/ingest-random.ts",
+    "ingest:random:dry": "tsx scripts/ingest-random.ts --dry-run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "dotenv": "^16.4.5"
