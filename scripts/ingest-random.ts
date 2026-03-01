@@ -170,8 +170,6 @@ async function main() {
           warehouse_id: `wh_${crypto.randomUUID().slice(0, 6)}`,
           // Numeric usage value (keep as number for SUM aggregations)
           compute_hours: computeHours, // 0.10–3.10 hrs
-          // Convenience alias (some UI paths surface camelCase keys more readily)
-          computeHours,
         }
       });
     }

@@ -12,27 +12,6 @@ QBO acts as the collections + accounting layer.
 
 ![Metronome to QBO Architecture](../screenshots/qbo-architecture.png)
 
-```
-Metronome
-   │
-   │  invoice.finalized webhook
-   ▼
-Webhook Receiver (API Layer)
-   │
-   ▼
-Message Queue
-   │
-   ▼
-Invoice Processor Service
-   │
-   ├── Fetch full invoice via Metronome API
-   ├── Transform → QBO schema
-   ├── Idempotency check
-   └── Create Invoice via QBO API
-   │
-   ▼
-Persistence Layer (Mapping + Logs)
-```
 
 ---
 
@@ -76,17 +55,30 @@ Persistence Layer (Mapping + Logs)
 
 # Field Mapping (Core Fields)
 
-| Metronome | QBO |
-|------------|------|
-| invoice.id | DocNumber |
-| customer_id | CustomerRef |
-| finalized_at | TxnDate |
-| due_date | DueDate |
-| line.quantity | Qty |
-| line.unit_price | UnitPrice |
-| line.amount | Amount |
+QBO invoices require both header fields (customer, dates, invoice number) and line items (including an `ItemRef`). Below is the recommended mapping.
 
-Dimensional metadata may be appended to line descriptions or mapped to QBO custom fields.
+## Invoice header
+
+| Metronome | QBO | Notes |
+|---|---|---|
+| invoice.number (or external invoice number) | DocNumber | Use a stable human-readable invoice number. |
+| invoice.id | CustomField / PrivateNote | Store Metronome `invoice.id` for traceability + idempotency. |
+| customer_id | CustomerRef.value | Requires a Metronome→QBO customer mapping table. |
+| finalized_at | TxnDate | Invoice date in QBO. |
+| due_date | DueDate | Optional depending on collections workflow. |
+| currency | CurrencyRef | If multi-currency is enabled in QBO. |
+
+## Invoice lines
+
+| Metronome | QBO | Notes |
+|---|---|---|
+| line.description / dimensions | Line.Description | Include dimensions (cloud/region/size) here if desired. |
+| line.quantity | SalesItemLineDetail.Qty | |
+| line.unit_price | SalesItemLineDetail.UnitPrice | |
+| line.amount | Amount | Line total. |
+| product / metric identifier | SalesItemLineDetail.ItemRef.value | QBO requires an Item. Map Metronome product/metric → QBO Item. |
+
+Dimensional metadata may also be mapped to QBO custom fields if the account is configured for it.
 
 ---
 
@@ -196,5 +188,3 @@ This integration design ensures:
 - Duplicate prevention
 - Operational resiliency
 - Clean separation of rating vs accounting responsibilities
-
-Happy to walk through the sequence diagram live.

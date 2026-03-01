@@ -78,13 +78,13 @@ Two streaming metrics using Basic Filters.
 
 **AWS Warehouse Hours**
 - Filter: `event_type = warehouse_compute`
-- Filter: `cloud = aws`
-- Aggregation: `SUM(compute_hours)`
+- Filter: `properties.cloud = aws`
+- Aggregation: `SUM(properties.compute_hours)`
 
 **GCP Warehouse Hours**
 - Filter: `event_type = warehouse_compute`
-- Filter: `cloud = gcp`
-- Aggregation: `SUM(compute_hours)`
+- Filter: `properties.cloud = gcp`
+- Aggregation: `SUM(properties.compute_hours)`
 
 This enables dimensional pricing with a single ingestion pipeline.
 
@@ -97,7 +97,7 @@ Rate Card:
 - AWS → $0.54 / hour
 - GCP → $0.49 / hour
 
-Attached to an active contract with billing windows aligned to event timestamps.
+Attached to an active contract with billing windows aligned to event timestamps. Products are created 1:1 with the billable metrics (AWS Warehouse Hours, GCP Warehouse Hours).
 
 ---
 
@@ -189,6 +189,7 @@ Add to `.env`:
 ```bash
 METRONOME_BEARER_TOKEN=<token>
 METRONOME_CUSTOMER_ID=<customer_uuid>
+METRONOME_CUSTOMER_IDS=<id1,id2,id3>  # optional; used by ingest:random
 ```
 
 ---
