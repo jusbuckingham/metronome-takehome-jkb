@@ -10,6 +10,8 @@ QBO acts as the collections + accounting layer.
 
 # High-Level Architecture
 
+![Metronome to QBO Architecture](../screenshots/qbo-architecture.png)
+
 ```
 Metronome
    │
