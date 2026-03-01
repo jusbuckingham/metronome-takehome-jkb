@@ -3,6 +3,23 @@
 
 ---
 
+# Assignment Checklist Mapping
+
+## Part One
+
+1. **Sample event payload** → See "Usage Event Design" section (JSON example included)
+2. **Billable metrics created** → See "Billable Metrics" section
+3. **Three example customers** → Created in Metronome UI (used in `ingest-random.ts`)
+4. **Usage generation script (hundreds of events)** → `scripts/ingest-random.ts`
+5. **Products created per billable metric** → See "Pricing Model" + Product mapping notes
+6. **Rate card ($0.54 AWS / $0.49 GCP) + Contract + Sample invoice** → See "Pricing Model" and "Deterministic Invoice Validation"
+7. **API/UI feedback** → Included in "Feedback" discussion during presentation (diagnostics, contract visibility, invoice refresh clarity)
+
+## Part Two
+
+- **System architecture diagram** → `docs/qbo-diagram.mmd`
+- **Field mapping explanation + integration design** → See "QBO Integration Design" section
+
 # Objective
 
 Model a realistic consumption-based billing workflow in Metronome for a fictional data infrastructure company (“Raindrop”) charging for warehouse compute hours across AWS and GCP.
@@ -172,70 +189,6 @@ Run random simulation:
 ```
 npm run ingest:random
 ```
-
----
-
-# Talk Track (5–7 Minutes)
-
-## 0:00–0:30 — Context + Goal
-- “This is a small end-to-end example of usage-based billing in Metronome for a fictional company, Raindrop.”
-- “The customer is billed on **compute hours** across **AWS** and **GCP**, with different unit prices per cloud.”
-
-## 0:30–1:30 — The 6-Layer Mental Model
-Show this flow:
-
-```
-Event → Billable Metric → Product → Rate Card → Contract → Invoice
-```
-
-Callout:
-- “When invoices show $0, it’s almost always a break somewhere in this chain—most commonly metric mismatch, pricing not wired, or contract timing.”
-
-## 1:30–2:30 — Event Design (Keep Ingestion Simple)
-- “I used a single event type: `warehouse_compute`.”
-- “Dimensions live in `properties` (cloud, region, size, warehouse_id) and the numeric measure is `compute_hours`.”
-- “The idea is: ingestion emits **raw usage**, and pricing is handled declaratively.”
-
-## 2:30–3:45 — Billable Metrics + Dimensional Pricing
-- “Two streaming billable metrics aggregate the same numeric field but filter by `cloud`.”
-  - AWS metric: `cloud = aws`, `SUM(compute_hours)`
-  - GCP metric: `cloud = gcp`, `SUM(compute_hours)`
-- “This cleanly supports differential pricing by cloud without changing ingestion.”
-
-## 3:45–5:00 — Pricing + Contract Assignment
-- “Products map 1:1 to billable metrics.”
-- “The rate card sets unit prices: AWS $0.54/hr, GCP $0.49/hr.”
-- “A customer contract attaches the rate card and defines the billing window.”
-
-Key operational note:
-- “In practice, **contract timing and assignment** matters. Usage must be ingested within the active contract window and mapped through product/rate card to bill.”
-
-## 5:00–6:15 — Deterministic Validation (Reconcile the Math)
-- “`scripts/ingest-invoice-match.ts` generates a predictable quantity so we can reconcile the invoice math.”
-
-Expected totals from a single run:
-
-```
-AWS  744 × 0.54 = 401.76
-GCP 1298 × 0.49 = 636.02
-Total           = 1,037.78
-```
-
-- “If the invoice period doesn’t fully overlap the generated timestamps, Metronome correctly prorates to the billing window.”
-
-## 6:15–7:00 — QBO Integration (Finalized Invoices)
-- “For QBO, Metronome remains the source of truth for rating; QBO is downstream accounting/collections.”
-- “Architecture: `invoice.finalized` webhook → queue → worker fetches invoice → transforms → idempotent create in QBO + reconciliation.”
-
----
-
-# Demo Checklist (If Screen-Sharing)
-
-1. **Connections → Events**: open a `warehouse_compute` event and show `cloud` + `compute_hours`.
-2. **Offering → Billable metrics**: show AWS/GCP filters and `SUM(compute_hours)`.
-3. **Offering → Rate cards**: show both products and unit prices.
-4. **Customer → Usage**: filter “Assigned to contract” and show non-zero AWS/GCP usage.
-5. **Customer → Invoices**: open draft invoice and sanity-check line totals.
 
 ---
 
