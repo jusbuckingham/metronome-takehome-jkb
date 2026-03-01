@@ -1,10 +1,10 @@
 flowchart LR
-  %% Metronome → QBO integration (finalized invoices)
+  %% Metronome -> QBO integration (finalized invoices)
 
   M[Metronome] -->|invoice.finalized webhook| W[Webhook Receiver / API]
 
   %% validation + enqueue
-  W -->|Validate payload / verify signature| Q[(Message Queue)]
+  W -->|Validate payload; optional signature verify| Q[(Message Queue)]
 
   %% async processing
   Q -->|Job: invoice_id| P[Invoice Processor / Worker]
@@ -14,28 +14,28 @@ flowchart LR
   MA --> P
 
   %% idempotency + state
-  P -->|Idempotency check (already mapped?)| DB[(Mapping DB / Logs)]
+  P -->|Idempotency check: already mapped| DB[(Mapping DB / Logs)]
   DB --> P
 
   %% create invoice downstream
   P -->|Create / Upsert invoice| QBO[QuickBooks Online API]
-  QBO -->|QBO invoice id / status| P
+  QBO -->|QBO invoice id + status| P
 
   %% persist mapping + status
-  P -->|Persist mapping: Metronome invoice_id → QBO invoice_id| DB
+  P -->|Persist mapping: Metronome invoice_id -> QBO invoice_id| DB
 
   %% fallback / ops
   subgraph Ops[Operations & Reliability]
-    POLL[Polling Fallback (Scheduled)] -->|List finalized invoices since last cursor| MA
+    POLL[Polling fallback (scheduled)] -->|List finalized invoices since last cursor| MA
     DLQ[(Dead-letter Queue)]
     MON[Monitoring / Alerting]
   end
 
-  P -->|On persistent failure| DLQ
+  P -->|Persistent failure| DLQ
   W --> MON
   P --> MON
 
   %% reconciliation
-  REC[Nightly Reconciliation Job] -->|Compare Metronome vs QBO| MA
+  REC[Nightly reconciliation job] -->|Compare Metronome vs QBO| MA
   REC -->|Compare Metronome vs QBO| QBO
   REC -->|Write audit results| DB
