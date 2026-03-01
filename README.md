@@ -24,12 +24,11 @@
 
 Model a realistic consumption-based billing workflow in Metronome for a fictional data infrastructure company (“Raindrop”) charging for warehouse compute hours across AWS and GCP.
 
-Demonstrate:
+This project demonstrates:
 
-- Clean usage event design
+- Clean usage event modeling
 - Streaming billable metrics
-- Product + rate card configuration
-- Contract-driven billing
+- Product, rate card, and contract configuration
 - Deterministic invoice validation
 - Scalable export architecture (QuickBooks Online)
 
@@ -146,49 +145,22 @@ Validates:
 
 # QBO Integration Design (High-Level)
 
-Goal: Export finalized invoices to QuickBooks Online.
+Goal: Export finalized invoices to QuickBooks Online (QBO) while preserving idempotency and auditability.
 
-Proposed architecture:
+Architecture summary:
 
-1. Webhook on `invoice.finalized`
-2. Polling fallback
-3. Transformation layer (Metronome → QBO schema)
-4. Idempotent mapping storage
-5. Retry queue with backoff
-6. Reconciliation job
+1. Receive `invoice.finalized` webhook from Metronome
+2. Enqueue job (no inline processing)
+3. Fetch full invoice via API
+4. Transform Metronome invoice → QBO schema
+5. Idempotent create/update in QBO
+6. Persist mapping and processing status
+7. Nightly reconciliation between systems
 
-Principle:
+System boundary:
 
-Metronome = source of truth for usage + rating  
-QBO = accounting + collections layer
-
----
-
-# Setup
-
-```
-npm install
-cp .env.example .env
-```
-
-Add:
-
-```
-METRONOME_BEARER_TOKEN=<token>
-METRONOME_CUSTOMER_ID=<customer_uuid>
-```
-
-Run deterministic invoice:
-
-```
-npm run ingest:match
-```
-
-Run random simulation:
-
-```
-npm run ingest:random
-```
+- Metronome = source of truth for usage and rating
+- QBO = downstream accounting and collections layer
 
 ---
 
