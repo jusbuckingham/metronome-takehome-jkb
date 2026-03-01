@@ -13,11 +13,11 @@
 4. **Usage generation script (hundreds of events)** → `scripts/ingest-random.ts`
 5. **Products created per billable metric** → See "Pricing Model" + Product mapping notes
 6. **Rate card ($0.54 AWS / $0.49 GCP) + Contract + Sample invoice** → See "Pricing Model" and "Deterministic Invoice Validation"
-7. **API/UI feedback** → Included in "Feedback" discussion during presentation (diagnostics, contract visibility, invoice refresh clarity)
+7. **API/UI feedback** → See "API & UI Feedback" section below
 
 ## Part Two
 
-- **System architecture diagram** → `docs/qbo-diagram.mmd`
+- **System architecture diagram** → `docs/qbo-architecture.md` (includes embedded PNG diagram)
 - **Field mapping explanation + integration design** → See "QBO Integration Design" section
 
 # Objective
@@ -161,6 +161,19 @@ System boundary:
 
 - Metronome = source of truth for usage and rating
 - QBO = downstream accounting and collections layer
+
+---
+
+# API & UI Feedback
+
+After completing the end-to-end flow, I identified a few opportunities to improve clarity and developer experience:
+
+- Clearer visibility into whether usage is assigned to a contract vs. unassigned
+- Easier regeneration or refresh controls for draft invoices
+- Inline validation hints when metric filters do not match ingested events
+- Improved surfacing of contract window alignment issues
+
+These improvements would reduce onboarding friction and accelerate debugging for new customers.
 
 ---
 

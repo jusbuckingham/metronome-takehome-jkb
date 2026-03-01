@@ -122,6 +122,48 @@ Mitigations:
 
 ---
 
+# Ops & Reliability Layer
+
+Beyond the primary happy-path flow, this integration includes operational safeguards to ensure correctness under failure conditions.
+
+## Monitoring & Alerting
+
+- Track webhook delivery failures
+- Monitor queue backlog depth
+- Monitor worker retry rates
+- Alert on dead-letter queue growth
+
+This ensures issues are detected quickly rather than silently failing.
+
+## Dead-Letter Queue (DLQ)
+
+If a job repeatedly fails (e.g., persistent QBO API errors or malformed data), it is moved to a DLQ for inspection and manual replay.
+
+This prevents infinite retry loops and protects overall system stability.
+
+## Scheduled Poll Fallback
+
+Because webhooks are not guaranteed delivery, a scheduled job periodically:
+
+- Lists finalized invoices from Metronome since the last successful cursor
+- Enqueues any missing invoice IDs
+
+This provides a secondary safety net in case webhook delivery fails.
+
+## Nightly Reconciliation
+
+A reconciliation job compares:
+
+- Metronome finalized invoices
+- QBO invoices
+- Local mapping records
+
+It detects missing invoices, duplicates, or mismatched totals and logs discrepancies for review.
+
+This ensures long-term financial accuracy and accounting integrity.
+
+---
+
 # Scaling Considerations
 
 As invoice volume grows:
