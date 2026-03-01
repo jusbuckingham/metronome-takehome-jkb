@@ -4,7 +4,7 @@ flowchart LR
   M[Metronome] -->|invoice.finalized webhook| W[Webhook Receiver / API]
 
   %% validation + enqueue
-  W -->|Validate payload\n(Optional: verify signature)| Q[(Message Queue)]
+  W -->|Validate payload / verify signature| Q[(Message Queue)]
 
   %% async processing
   Q -->|Job: invoice_id| P[Invoice Processor / Worker]
@@ -14,7 +14,7 @@ flowchart LR
   MA --> P
 
   %% idempotency + state
-  P -->|Idempotency check\n(invoice_id already mapped?)| DB[(Mapping DB / Logs)]
+  P -->|Idempotency check (already mapped?)| DB[(Mapping DB / Logs)]
   DB --> P
 
   %% create invoice downstream
@@ -22,11 +22,11 @@ flowchart LR
   QBO -->|QBO invoice id / status| P
 
   %% persist mapping + status
-  P -->|Persist mapping\nMetronome invoice_id → QBO invoice_id| DB
+  P -->|Persist mapping: Metronome invoice_id → QBO invoice_id| DB
 
   %% fallback / ops
   subgraph Ops[Operations & Reliability]
-    POLL[Polling Fallback (Scheduled)] -->|List finalized invoices\nsince last cursor| MA
+    POLL[Polling Fallback (Scheduled)] -->|List finalized invoices since last cursor| MA
     DLQ[(Dead-letter Queue)]
     MON[Monitoring / Alerting]
   end
